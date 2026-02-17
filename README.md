@@ -34,7 +34,6 @@ docker compose up -d
 ```
 
 ### 3) Configure environment variables
-Copy `.env.example` to `.env` in the repo root and in apps/api if needed, then ensure the following:
 ```
 DATABASE_URL=postgresql://hintro_user:hintro_pass@localhost:5432/hintro
 JWT_SECRET=your_access_token_secret
@@ -57,17 +56,6 @@ npm run dev
 ### Ports
 - Web: http://localhost:5173
 - API: http://localhost:4000
-
-## Demo Credentials
-If you haven't created a user yet, sign up using these demo credentials:
-
-```
-Email: demo@hintro.local
-Password: DemoPass123
-Name: Demo User
-```
-
-You can also use any valid email/password to create a new account.
 
 ## Architecture Explanation
 ### Frontend
