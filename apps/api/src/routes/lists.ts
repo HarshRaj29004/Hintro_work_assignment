@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { prisma } from '../db/prisma';
-import { getDemoUserId } from '../db/demoUser';
 import { emitBoardEvent } from '../realtime/events';
 import { logActivity } from '../services/activityService';
 import { requireAuth } from '../middleware/auth';
@@ -9,6 +8,10 @@ const router = Router();
 
 router.post('/board/:boardId', requireAuth, async (req, res) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized.' });
+    }
     const { name, position } = req.body as { name?: string; position?: number };
     if (!name) {
       return res.status(400).json({ error: 'List name is required.' });
@@ -28,7 +31,6 @@ router.post('/board/:boardId', requireAuth, async (req, res) => {
       }
     });
 
-    const userId = await getDemoUserId();
     await logActivity({
       boardId: list.boardId,
       actorId: userId,
@@ -47,13 +49,16 @@ router.post('/board/:boardId', requireAuth, async (req, res) => {
 
 router.patch('/:id', requireAuth, async (req, res) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized.' });
+    }
     const { name, position } = req.body as { name?: string; position?: number };
     const list = await prisma.list.update({
       where: { id: req.params.id },
       data: { name, position }
     });
 
-    const userId = await getDemoUserId();
     await logActivity({
       boardId: list.boardId,
       actorId: userId,
@@ -72,6 +77,10 @@ router.patch('/:id', requireAuth, async (req, res) => {
 
 router.delete('/:id', requireAuth, async (req, res) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized.' });
+    }
     const existing = await prisma.list.findUnique({
       where: { id: req.params.id },
       select: { boardId: true, name: true }
@@ -83,7 +92,6 @@ router.delete('/:id', requireAuth, async (req, res) => {
     await prisma.task.deleteMany({ where: { listId: req.params.id } });
     await prisma.list.delete({ where: { id: req.params.id } });
 
-    const userId = await getDemoUserId();
     await logActivity({
       boardId: existing.boardId,
       actorId: userId,

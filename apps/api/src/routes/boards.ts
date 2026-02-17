@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { prisma } from '../db/prisma';
-import { getDemoUserId } from '../db/demoUser';
 import { emitBoardEvent } from '../realtime/events';
 import { logActivity } from '../services/activityService';
 import { requireAuth } from '../middleware/auth';
@@ -34,12 +33,15 @@ router.get('/', requireAuth, async (req, res) => {
 
 router.post('/', requireAuth, async (req, res) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized.' });
+    }
     const { name, description } = req.body as { name?: string; description?: string };
     if (!name) {
       return res.status(400).json({ error: 'Board name is required.' });
     }
 
-    const userId = await getDemoUserId();
     const board = await prisma.board.create({
       data: {
         name,
@@ -90,6 +92,10 @@ router.get('/:id', requireAuth, async (req, res) => {
 
 router.patch('/:id', requireAuth, async (req, res) => {
   try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized.' });
+    }
     const { name, description } = req.body as { name?: string; description?: string };
     const board = await prisma.board.update({
       where: { id: req.params.id },
@@ -99,7 +105,6 @@ router.patch('/:id', requireAuth, async (req, res) => {
       }
     });
 
-    const userId = await getDemoUserId();
     await logActivity({
       boardId: board.id,
       actorId: userId,
